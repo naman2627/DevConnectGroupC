@@ -1,25 +1,43 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Project;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.devconnect.DevConnect.dto.project.*;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Project module use cases. Like DeveloperService, this interface exchanges
+ * DTOs only; Project entities stay inside the service and repository layers.
+ */
 public interface ProjectService {
 
-    public List<Project> getAllProjects();
+    List<ProjectSummaryResponse> getAllProjects();
 
-    public Project getProjectById(Long projectId);
+    /**
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if no such projectId
+     */
+    ProjectResponse getProjectById(Long projectId);
 
-    public List<Project> getProjectBySkill(String skill);
+    /**
+     * Projects matching a skill, searched across both skill collections the
+     * model defines: the shared techStack relationship and the project's own
+     * free-text tags. Results are de-duplicated. Empty list when nothing matches.
+     */
+    List<ProjectSummaryResponse> getProjectBySkill(String skill);
 
-    public List<Project> getProjectByDeveloperId(Long developerId);
+    /**
+     * Projects a developer is involved in, through either relationship in the
+     * model: the projects they own and the projects they are a member of.
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if the developer does not exist
+     */
+    List<ProjectSummaryResponse> getProjectByDeveloperId(Long developerId);
 
-    public Project createProject(Project project);
+    /**
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if the owner or a member id is unknown
+     * @throws com.devconnect.DevConnect.exception.DuplicateResourceException if the owner already has a project with that title
+     */
+    ProjectResponse createProject(CreateProjectRequest createProjectRequest);
 
-    public Project replaceProject(Long projectId, Project project);
+    ProjectResponse replaceProject(Long projectId, UpdateProjectRequest updateProjectRequest);
 
-    public Project updateProject(Long projectId, Map<String, Object> updatedValues);
+    ProjectResponse updateProject(Long projectId, PatchProjectRequest patchProjectRequest);
 }

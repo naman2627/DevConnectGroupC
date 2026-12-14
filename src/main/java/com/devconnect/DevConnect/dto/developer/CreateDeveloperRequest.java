@@ -2,101 +2,48 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
-public class CreateDeveloperRequest {
+import java.util.List;
 
-    @NotBlank(message = "Name is required and must not be blank")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
-    private String name;
+/**
+ * Request body for POST /api/v1/developers.
+ *
+ * The id, createdAt and updatedAt fields are server-controlled and therefore
+ * absent here. Skills are supplied as names; the service resolves them onto
+ * existing Skill rows (creating any that are new) before assigning them.
+ */
+public record CreateDeveloperRequest(
 
-    @NotBlank(message = "Email is required and must not be blank")
-    @Email(message = "Email must be a valid email address")
-    @Size(max=100, message = "Email must not exceed 100 characters")
-    private String email;
+        @NotBlank(message = "Name is required and must not be blank")
+        @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+        String name,
 
-    @NotBlank(message = "Bio is required and must not be blank")
-    @Size(max = 2000, message = "Bio must not exceed 2000 characters")
-    private String bio;
+        @NotBlank(message = "Email is required and must not be blank")
+        @Email(message = "Email must be a valid email address")
+        @Size(max = 255, message = "Email must not exceed 255 characters")
+        String email,
 
-    @NotNull(message = "Years of experience is required")
-    @PositiveOrZero(message = "Years of experience cannot be negative")
-    @Max(value = 60, message = "Years of experience cannot exceed 60")
-    private Integer yearsOfExperience;
+        @NotBlank(message = "Phone number is required and must not be blank")
+        @Size(max = 255, message = "Phone number must not exceed 255 characters")
+        String phoneNumber,
 
-    @Size(max = 255, message = "Github URL must not exceed 255 characters")
-    private String githubUrl;
+        @NotBlank(message = "Bio is required and must not be blank")
+        @Size(max = 1000, message = "Bio must not exceed 1000 characters")
+        String bio,
 
-    @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
-    private String linkedInUrl;
+        @Size(max = 255, message = "City must not exceed 255 characters")
+        String city,
 
-    // Constructors
+        @NotNull(message = "Years of experience is required")
+        @PositiveOrZero(message = "Years of experience cannot be negative")
+        @DecimalMax(value = "60.0", message = "Years of experience cannot exceed 60")
+        Double yearsOfExperience,
 
-    public CreateDeveloperRequest() {}
+        @Size(max = 255, message = "Github URL must not exceed 255 characters")
+        String githubUrl,
 
-    public CreateDeveloperRequest(
-            String name,
-            String email,
-            String bio,
-            Integer yearsOfExperience,
-            String githubUrl,
-            String linkedinUrl
-    ) {
-        this.name = name;
-        this.email = email;
-        this.bio = bio;
-        this.yearsOfExperience = yearsOfExperience;
-        this.githubUrl = githubUrl;
-        this.linkedInUrl = linkedinUrl;
-    }
+        @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
+        String linkedInUrl,
 
-    // Getter and Setter Methods
-
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getBio() {
-        return bio;
-    }
-
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-
-    public Integer getYearsOfExperience() {
-        return yearsOfExperience;
-    }
-
-    public void setYearsOfExperience(Integer yearsOfExperience) {
-        this.yearsOfExperience = yearsOfExperience;
-    }
-
-    public String getGithubUrl() {
-        return githubUrl;
-    }
-
-    public void setGithubUrl(String githubUrl) {
-        this.githubUrl = githubUrl;
-    }
-
-    public String getLinkedInUrl() {
-        return linkedInUrl;
-    }
-
-    public void setLinkedInUrl(String linkedInUrl) {
-        this.linkedInUrl = linkedInUrl;
-    }
-}
+        /** Skill names, e.g. ["Java", "Spring Boot"]. Optional; null means none. */
+        List<String> skills
+) {}

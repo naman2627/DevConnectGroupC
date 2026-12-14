@@ -145,25 +145,36 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
+    /**
+     * Replaces the skill collection in place. Hibernate owns the collection
+     * instance for a managed entity, so we clear/addAll instead of reassigning.
+     * A null argument is treated as "no skills".
+     */
     public void setSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.clear();
+        if (skills != null) {
+            this.skills.addAll(skills);
         }
     }
 
     public void addSkill(Skill skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
         }
-        this.skills.add(skill);
+        if (skill != null && !this.skills.contains(skill)) {
+            this.skills.add(skill);
+        }
     }
 
     public void addSkills(List<Skill> skills) {
         if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
+            return;
+        }
+        for (Skill skill : skills) {
+            addSkill(skill);
         }
     }
 

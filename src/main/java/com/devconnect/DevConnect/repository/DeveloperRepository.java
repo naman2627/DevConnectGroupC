@@ -47,8 +47,36 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
     Optional<Developer> findByPhoneNumber(String phoneNumber);
 
 
-    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s) = LOWER(:skill)")
+    /**
+     * Existence checks used by the service layer to enforce the project's
+     * duplicate rules without loading the whole row.
+     */
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByPhoneNumber(String phoneNumber);
+
+
+    // ─── Custom JPQL ─────────────────────────────────────────────
+    // JPQL refers to entity names and property names (Developer, d.skills,
+    // s.name), not to table and column names.
+
+    /**
+     * Skill search over the Developer.skills ManyToMany relationship.
+     * DISTINCT stops the join from emitting one row per matching skill, so a
+     * developer never appears twice in the result.
+     */
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
 
-
+    /**
+     * Same search widened to a partial, case-insensitive match, used by the
+     * optional name filter on GET /api/v1/developers/search.
+     */
+    @Query("""
+            SELECT DISTINCT d FROM Developer d
+            JOIN d.skills s
+            WHERE LOWER(s.name) = LOWER(:skill)
+              AND LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%'))
+            """)
+    List<Developer> getDeveloperBySkillAndName(@Param("skill") String skill, @Param("name") String name);
 }

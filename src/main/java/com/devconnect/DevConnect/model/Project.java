@@ -53,10 +53,6 @@ public class Project {
     @Column(name = "github_url")
     private String gitHubUrl;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_members")
-    private List<Long> memberIds;
-
     @PrePersist
     protected void onCreate() {
         this.projectCreatedAt = LocalDateTime.now();
@@ -93,8 +89,18 @@ public class Project {
         return skills;
     }
 
+    /**
+     * Replaces the free-text skill tags in place (Hibernate owns the collection
+     * instance on a managed entity, so we never reassign it).
+     */
     public void setSkills(List<String> skills) {
-        this.skills = skills;
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.clear();
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public LocalDateTime getProjectCreatedAt() {
@@ -113,14 +119,6 @@ public class Project {
         this.gitHubUrl = gitHubUrl;
     }
 
-    public List<Long> getMemberIds() {
-        return memberIds;
-    }
-
-    public void setMemberIds(List<Long> memberIds) {
-        this.memberIds = memberIds;
-    }
-
     public Developer getProjectOwner() {
         return projectOwner;
     }
@@ -134,7 +132,26 @@ public class Project {
     }
 
     public void setMembers(List<ProjectMember> members) {
-        this.members = members;
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        }
+        // orphanRemoval is not enabled, so clearing detaches rows; the service
+        // deletes replaced ProjectMember rows explicitly via its repository.
+        this.members.clear();
+        if (members != null) {
+            this.members.addAll(members);
+        }
+    }
+
+    /** Keeps both sides of the Project <-> ProjectMember relationship in sync. */
+    public void addMember(ProjectMember member) {
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        }
+        if (member != null) {
+            member.setProject(this);
+            this.members.add(member);
+        }
     }
 
     public List<Skill> getTechStack() {
@@ -142,6 +159,12 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        this.techStack = techStack;
+        if (this.techStack == null) {
+            this.techStack = new ArrayList<>();
+        }
+        this.techStack.clear();
+        if (techStack != null) {
+            this.techStack.addAll(techStack);
+        }
     }
 }

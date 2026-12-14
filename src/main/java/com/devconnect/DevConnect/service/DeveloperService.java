@@ -1,44 +1,44 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.*;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
+/**
+ * Developer module use cases. The interface speaks DTOs in both directions —
+ * entities never cross this boundary, so controllers cannot reach persistence
+ * objects and the HTTP contract stays independent of the entity model.
+ */
 public interface DeveloperService {
 
-    /*
-    Retrieves all the developer profiles
+    /** All developer profiles, as bounded list summaries. */
+    List<DeveloperSummaryResponse> getAllDevelopers();
+
+    /**
+     * One developer profile.
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if no such id
      */
-    List<Developer> getAllDevelopers();
+    DeveloperResponse getDeveloperById(Long id);
 
-    /*
-    Retrieves a developer profile by ID
+    /**
+     * Developers holding the given skill (case-insensitive exact match on the
+     * skill name), optionally narrowed by a partial name match. Returns an
+     * empty list when nothing matches.
      */
-    Optional<Developer> getDeveloperById(Long id);
+    List<DeveloperSummaryResponse> getDeveloperBySkill(String skill, String nameFilter);
 
-    /*
-    Search developers by skill(Case-Sensitive)
+    /**
+     * Creates a developer profile.
+     * @throws com.devconnect.DevConnect.exception.DuplicateResourceException on a taken email or phone number
      */
-    List<Developer> getDeveloperBySkill(String skill);
+    DeveloperResponse createDeveloper(CreateDeveloperRequest createDeveloperRequest);
 
-    /*
-    Create a new Developer Profile
+    /**
+     * Full update (PUT): replaces every client-owned field, preserving the id,
+     * createdAt and the project relationships.
      */
-    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
+    DeveloperResponse replaceDeveloper(Long id, UpdateDeveloperRequest updateDeveloperRequest);
 
-    /*
-    Update the complete Developer Profile
-     */
-    Developer replaceDeveloper(Long id, Developer developer);
-
-    /*
-    Partially update a developer profile
-     */
-    Developer updateDeveloper(Long id, Map<String, Object> updates);
-
-
-
+    /** Partial update (PATCH): applies only the fields the request supplied. */
+    DeveloperResponse updateDeveloper(Long id, PatchDeveloperRequest patchDeveloperRequest);
 }
